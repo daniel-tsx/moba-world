@@ -5,6 +5,7 @@ import { ThreeEvent, useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { RegionConfig } from "@/types/world-map";
+import { RegionHero } from "./HeroStructures";
 import { Landmark, RegionScatter } from "./Landmarks";
 import { useWorldMapStore } from "./store";
 import {
@@ -119,7 +120,12 @@ export function Region({ region }: { region: RegionConfig }) {
           />
         </mesh>
 
-        {/* Hand-placed landmarks. */}
+        {/* Signature centrepiece for this realm. */}
+        <group position={[0, TILE_HEIGHT, 0]}>
+          <RegionHero region={region} />
+        </group>
+
+        {/* Hand-placed supporting landmarks. */}
         {region.landmarks.map((lm, i) => (
           <group key={i} position={[lm.position[0], TILE_HEIGHT, lm.position[1]]}>
             <Landmark

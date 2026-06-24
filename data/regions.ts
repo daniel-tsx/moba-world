@@ -33,7 +33,6 @@ const regions: RegionConfig[] = [
       emissive: "#ffe9a8",
     },
     landmarks: [
-      { type: "tower", position: [0, 0], scale: 1.7 },
       { type: "dome", position: [2.6, 1.6], scale: 1.0 },
       { type: "tower", position: [-2.7, 1.9], scale: 0.9 },
       { type: "tower", position: [-1.6, -2.7], scale: 0.85 },
@@ -72,7 +71,6 @@ const regions: RegionConfig[] = [
       emissive: "#ff7a18",
     },
     landmarks: [
-      { type: "volcano", position: [0, 0.5], scale: 1.5 },
       { type: "fortress", position: [-2.7, -1.9], scale: 1.1 },
       { type: "fortress", position: [2.9, -1.5], scale: 0.95 },
       { type: "obelisk", position: [1.7, 2.5], scale: 1.0 },
@@ -110,7 +108,6 @@ const regions: RegionConfig[] = [
       emissive: "#8affe0",
     },
     landmarks: [
-      { type: "glowtree", position: [0, 0], scale: 1.7 },
       { type: "glowtree", position: [2.0, 1.3], scale: 1.1 },
       { type: "glowtree", position: [-2.0, 1.1], scale: 1.2 },
       { type: "lantern", position: [1.1, -1.7], scale: 1.3 },
@@ -148,7 +145,6 @@ const regions: RegionConfig[] = [
       emissive: "#bff0ff",
     },
     landmarks: [
-      { type: "mountain", position: [0, -0.5], scale: 1.7 },
       { type: "mountain", position: [-2.7, 1.7], scale: 1.1 },
       { type: "ruin", position: [2.3, 1.9], scale: 1.0 },
       { type: "obelisk", position: [1.5, -2.3], scale: 0.9 },
@@ -186,7 +182,6 @@ const regions: RegionConfig[] = [
       emissive: "#ffd27a",
     },
     landmarks: [
-      { type: "dome", position: [0, 0], scale: 1.5 },
       { type: "dome", position: [2.5, 1.6], scale: 0.95 },
       { type: "dome", position: [-2.3, 1.2], scale: 0.85 },
       { type: "obelisk", position: [-1.7, -2.3], scale: 1.1 },
@@ -225,7 +220,6 @@ const regions: RegionConfig[] = [
       emissive: "#5ec8ff",
     },
     landmarks: [
-      { type: "observatory", position: [0, 0], scale: 1.5 },
       { type: "tower", position: [2.6, 1.4], scale: 1.0 },
       { type: "tower", position: [-2.4, 1.6], scale: 0.9 },
       { type: "crystal", position: [-1.8, -2.2], scale: 1.5 },
@@ -263,7 +257,6 @@ const regions: RegionConfig[] = [
       emissive: "#a64dff",
     },
     landmarks: [
-      { type: "ruin", position: [0, 0], scale: 1.5 },
       { type: "tower", position: [2.5, 1.5], scale: 1.0, rotation: 0.18 },
       { type: "deadtree", position: [-2.3, -1.4], scale: 1.3 },
       { type: "deadtree", position: [1.9, -2.5], scale: 1.0 },
