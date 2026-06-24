@@ -1,36 +1,141 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Realms of Eldemora
+
+An interactive, single-screen **3D fantasy world map** built as a creative
+experiment. Explore seven original realms on a floating diorama continent —
+orbit the camera, hover a realm to reveal its glowing borders, and click to fly
+in for a cinematic close-up with a floating 3D lore panel.
+
+> Original world. No copyrighted names, maps, or assets — every realm, faction,
+> and piece of lore here is invented for this project.
+
+Built with **Next.js 16 (App Router) · React Three Fiber · three.js ·
+@react-three/drei · @react-three/postprocessing · Zustand · Tailwind CSS**.
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Best viewed on desktop with
+a GPU (WebGL).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other scripts:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm build      # production build
+pnpm exec tsc --noEmit   # type-check
+```
 
-## Learn More
+## Controls
 
-To learn more about Next.js, take a look at the following resources:
+- **Hover** a realm → its boundary glows, the tile lifts and brightens, and a
+  floating name label appears.
+- **Click** a realm → the camera flies in and a 3D info panel fades in.
+- **Back to World Map** (panel button or top-left button) → returns to the
+  overview.
+- **Drag** to orbit, **scroll** to zoom (constrained so you can't lose the map
+  or clip through terrain).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How the scene is structured
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Everything lives on one screen. The page is a thin server component; all 3D work
+is client-side.
 
-## Deploy on Vercel
+```
+app/
+  page.tsx                     # renders <WorldMap />
+  layout.tsx, globals.css      # full-screen dark shell + panel animations
+components/world-map/
+  WorldMap.tsx                 # client root: dynamic(ssr:false) canvas + UI overlay + loader
+  WorldMapScene.tsx            # <Canvas>: lights, fog, regions, shadows, effects
+  Region.tsx                   # one realm: terrain tile, glow border, landmarks, scatter, hover/click
+  Landmarks.tsx                # procedural landmark library + instanced detail scatter
+  Atmosphere.tsx               # gradient sky, stars, floating sparkles, animated sea
+  CameraController.tsx         # OrbitControls + smooth damped fly-to transitions
+  RegionInfoPanel.tsx          # 3D floating glass panel + ground selection ring
+  Effects.tsx                  # bloom + vignette post-processing
+  MapControls.tsx              # HTML overlay: title, instructions, back button
+  store.ts                     # Zustand: hovered / selected / transitioning
+  terrain-utils.ts             # seeded RNG, footprint + terrain geometry, scatter, damping
+data/
+  regions.ts                   # the WORLD config — all 7 realms + camera framing
+types/
+  world-map.ts                 # shared types
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Data-driven by design.** Each realm is a `RegionConfig` in
+[`data/regions.ts`](data/regions.ts). The components read that config — terrain
+footprints are generated deterministically from a `shapeSeed`, landmarks are
+composed from a small library of stylized low-poly primitives
+([`Landmarks.tsx`](components/world-map/Landmarks.tsx)), and repeated details
+(trees, rocks, crystals, lanterns…) are drawn with **instanced meshes** for
+performance.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Interaction flow.** Hover/click handlers on a region update the Zustand store
+([`store.ts`](components/world-map/store.ts)). `Region` reacts to
+`hovered`/`selected` with damped lift/brighten/glow animations.
+`CameraController` watches `selectedRegionId` and smoothly damps the camera eye +
+orbit target to that realm's framing (and back to the world view on deselect).
+
+## How to add a new region
+
+Append one object to the `regions` array in
+[`data/regions.ts`](data/regions.ts). No component changes are required.
+
+```ts
+{
+  id: "myrealm",                       // unique
+  name: "Stormhaven",
+  faction: "The Tempest Wardens",
+  theme: "Storm Coast Bastion",        // shown as the panel's small label
+  mood: "arcane",
+  description: "Two to three sentences of original lore…",
+  facts: ["Quick fact one", "Quick fact two", "Quick fact three"],
+  position: [18, 0, 6],                // centre on the world plane (x, 0, z)
+  shapeSeed: 2025,                     // any number → deterministic landmass shape
+  radius: 6.0,                         // footprint size
+  palette: {                           // colour identity
+    terrain: "#5a7b8c", terrainDeep: "#33505f",
+    accent: "#7fd0ff",                 // hover/border glow
+    secondary: "#d9e6f2",              // walls/roofs
+    emissive: "#9fe6ff",              // glowing details (crystals, lanterns…)
+  },
+  landmarks: [                         // hand-placed; position is (x, z) from centre
+    { type: "tower", position: [0, 0], scale: 1.6 },
+    { type: "crystal", position: [2.4, 1.5], scale: 1.2 },
+  ],
+  scatter: [                           // instanced repeated detail
+    { type: "rock", count: 10, scaleRange: [0.5, 1.0], spread: 0.95, innerHole: 0.4 },
+  ],
+  cameraPosition: [21, 10, 21],        // camera eye when this realm is selected
+  cameraTarget: [18, 1.8, 6],          // camera look-at when selected
+}
+```
+
+Available `type` values for landmarks/scatter are defined by `LandmarkType` in
+[`types/world-map.ts`](types/world-map.ts) (e.g. `tower`, `dome`, `fortress`,
+`volcano`, `obelisk`, `crystal`, `glowtree`, `tree`, `mountain`, `ruin`,
+`observatory`, `deadtree`, `banner`, `lantern`, `rock`, `dune`, `mushroom`).
+Pick `position` so the new realm doesn't overlap its neighbours.
+
+## Where camera positions are configured
+
+- **Full world view:** `WORLD.defaultCameraPosition` and
+  `WORLD.defaultCameraTarget` in [`data/regions.ts`](data/regions.ts). The
+  initial `<Canvas camera>` and the "reset" framing both use these.
+- **Per-realm close-up:** each region's `cameraPosition` (eye) and
+  `cameraTarget` (look-at) in the same file.
+- **Transition feel & limits:** [`CameraController.tsx`](components/world-map/CameraController.tsx)
+  — the damping `lambda` controls the fly-to speed, and the `OrbitControls`
+  props (`minDistance`, `maxDistance`, `minPolarAngle`, `maxPolarAngle`) keep the
+  map explorable without losing it or clipping the terrain.
+
+## Tuning visuals
+
+- **Bloom / glow:** [`Effects.tsx`](components/world-map/Effects.tsx) — bright
+  emissive materials (lava, crystals, lanterns, borders) use `toneMapped={false}`
+  so they cross the bloom threshold.
+- **Lighting & fog:** [`WorldMapScene.tsx`](components/world-map/WorldMapScene.tsx).
+- **Sky / sea / particles:** [`Atmosphere.tsx`](components/world-map/Atmosphere.tsx).
