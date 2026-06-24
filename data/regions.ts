@@ -282,8 +282,8 @@ const regions: RegionConfig[] = [
 export const WORLD: WorldConfig = {
   name: "Eldemora",
   tagline: "Seven realms. One fractured continent. Choose where to begin.",
-  defaultCameraPosition: [2, 30, 34],
-  defaultCameraTarget: [-1, 0, -2],
+  defaultCameraPosition: [2, 33, 38],
+  defaultCameraTarget: [-1, 0, 1],
   regions,
 };
 

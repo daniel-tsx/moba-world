@@ -43,8 +43,8 @@ function Panel({ region }: { region: RegionConfig }) {
   return (
     <Html
       transform
-      distanceFactor={9}
-      position={[region.radius * 0.62, 5.4, region.radius * 0.12]}
+      distanceFactor={8}
+      position={[region.radius * 0.52, 3.3, region.radius * 0.1]}
       zIndexRange={[30, 0]}
       style={{ pointerEvents: "none" }}
     >
