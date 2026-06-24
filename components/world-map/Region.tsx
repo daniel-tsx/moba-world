@@ -65,7 +65,7 @@ export function Region({ region }: { region: RegionConfig }) {
       liftRef.current.position.y = damp(liftRef.current.position.y, lift, 7, dt);
     }
     if (topMatRef.current) {
-      const target = active ? 0.28 : 0;
+      const target = active ? 0.2 : 0;
       topMatRef.current.emissiveIntensity = damp(topMatRef.current.emissiveIntensity, target, 7, dt);
     }
     const pulse = 0.85 + Math.sin(state.clock.elapsedTime * 3) * 0.15;
