@@ -52,6 +52,7 @@ components/world-map/
   WorldMapScene.tsx            # <Canvas>: lights, fog, regions, shadows, effects
   Region.tsx                   # one realm: terrain tile, glow border, landmarks, scatter, hover/click
   HeroStructures.tsx           # bespoke animated centrepiece per realm (keyed by region id)
+  Residents.tsx                # instanced inhabitants in each realm's signature uniform
   Landmarks.tsx                # procedural landmark library + instanced detail scatter
   Atmosphere.tsx               # gradient sky, stars, floating sparkles, animated sea
   CameraController.tsx         # OrbitControls + smooth damped fly-to transitions
@@ -125,6 +126,13 @@ Each realm also has a **bespoke animated centrepiece** in
 [`HeroStructures.tsx`](components/world-map/HeroStructures.tsx), keyed by
 `region.id`. A new realm without a matching hero simply shows its supporting
 `landmarks` — add a case to the `HEROES` map to give it a signature structure.
+
+**Residents** ([`Residents.tsx`](components/world-map/Residents.tsx)) populate
+every realm with little instanced figures in a signature uniform: a robe in the
+realm's `secondary` colour, a glowing emblem in `emissive`, and **mood-based
+headgear** in `accent` (militant→helmet, noble→crown, arcane→hat, mercantile→
+turban, frozen/haunted→hood, serene→floating spirit-orb). Headgear is driven by
+the region's `mood`, so a new realm gets dressed automatically.
 
 ## Where camera positions are configured
 
