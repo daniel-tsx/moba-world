@@ -19,7 +19,8 @@ const damp = THREE.MathUtils.damp;
 export function Region({ region }: { region: RegionConfig }) {
   const liftRef = useRef<THREE.Group>(null);
   const topMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const glowMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const glowCoreRef = useRef<THREE.MeshStandardMaterial>(null);
+  const glowHaloRef = useRef<THREE.MeshStandardMaterial>(null);
 
   const hovered = useWorldMapStore((s) => s.hoveredRegionId === region.id);
   const selected = useWorldMapStore((s) => s.selectedRegionId === region.id);
@@ -27,13 +28,15 @@ export function Region({ region }: { region: RegionConfig }) {
   const setHovered = useWorldMapStore((s) => s.setHovered);
   const selectRegion = useWorldMapStore((s) => s.selectRegion);
 
-  // Geometry is generated once per region from its seed.
-  const { terrainGeometry, glowGeometry } = useMemo(() => {
+  // Geometry is generated once per region from its seed. The boundary glow is a
+  // bright thin core tube plus a wider, softer halo tube that blooms strongly.
+  const { terrainGeometry, glowCoreGeometry, glowHaloGeometry } = useMemo(() => {
     const { shape, outline } = createRegionFootprint(region.shapeSeed, region.radius);
     const curve = new THREE.CatmullRomCurve3(outline, true);
     return {
       terrainGeometry: createTerrainGeometry(shape),
-      glowGeometry: new THREE.TubeGeometry(curve, 140, 0.07, 6, true),
+      glowCoreGeometry: new THREE.TubeGeometry(curve, 150, 0.12, 8, true),
+      glowHaloGeometry: new THREE.TubeGeometry(curve, 150, 0.34, 6, true),
     };
   }, [region.shapeSeed, region.radius]);
 
@@ -65,14 +68,24 @@ export function Region({ region }: { region: RegionConfig }) {
       const target = active ? 0.28 : 0;
       topMatRef.current.emissiveIntensity = damp(topMatRef.current.emissiveIntensity, target, 7, dt);
     }
-    if (glowMatRef.current) {
-      const pulse = 0.82 + Math.sin(state.clock.elapsedTime * 3) * 0.18;
+    const pulse = 0.85 + Math.sin(state.clock.elapsedTime * 3) * 0.15;
+    if (glowCoreRef.current) {
       const opacityTarget = selected ? 1 : hovered && !anySelected ? pulse : 0;
-      glowMatRef.current.opacity = damp(glowMatRef.current.opacity, opacityTarget, 9, dt);
-      glowMatRef.current.emissiveIntensity = damp(
-        glowMatRef.current.emissiveIntensity,
-        active ? 2.4 : 0.6,
-        9,
+      glowCoreRef.current.opacity = damp(glowCoreRef.current.opacity, opacityTarget, 10, dt);
+      glowCoreRef.current.emissiveIntensity = damp(
+        glowCoreRef.current.emissiveIntensity,
+        active ? 2.8 : 0.6,
+        10,
+        dt
+      );
+    }
+    if (glowHaloRef.current) {
+      const opacityTarget = selected ? 0.55 : hovered && !anySelected ? pulse * 0.55 : 0;
+      glowHaloRef.current.opacity = damp(glowHaloRef.current.opacity, opacityTarget, 10, dt);
+      glowHaloRef.current.emissiveIntensity = damp(
+        glowHaloRef.current.emissiveIntensity,
+        active ? 2.2 : 0.5,
+        10,
         dt
       );
     }
@@ -107,10 +120,22 @@ export function Region({ region }: { region: RegionConfig }) {
           />
         </mesh>
 
-        {/* Animated glowing boundary. */}
-        <mesh geometry={glowGeometry}>
+        {/* Animated glowing boundary: wide soft halo + bright core. */}
+        <mesh geometry={glowHaloGeometry}>
           <meshStandardMaterial
-            ref={glowMatRef}
+            ref={glowHaloRef}
+            color={region.palette.accent}
+            emissive={region.palette.accent}
+            emissiveIntensity={0.5}
+            transparent
+            opacity={0}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+        <mesh geometry={glowCoreGeometry}>
+          <meshStandardMaterial
+            ref={glowCoreRef}
             color={region.palette.accent}
             emissive={region.palette.accent}
             emissiveIntensity={0.6}
