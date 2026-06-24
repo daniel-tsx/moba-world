@@ -51,6 +51,7 @@ components/world-map/
   WorldMap.tsx                 # client root: dynamic(ssr:false) canvas + UI overlay + loader
   WorldMapScene.tsx            # <Canvas>: lights, fog, regions, shadows, effects
   Region.tsx                   # one realm: terrain tile, glow border, landmarks, scatter, hover/click
+  HeroStructures.tsx           # bespoke animated centrepiece per realm (keyed by region id)
   Landmarks.tsx                # procedural landmark library + instanced detail scatter
   Atmosphere.tsx               # gradient sky, stars, floating sparkles, animated sea
   CameraController.tsx         # OrbitControls + smooth damped fly-to transitions
@@ -120,11 +121,19 @@ Available `type` values for landmarks/scatter are defined by `LandmarkType` in
 `observatory`, `deadtree`, `banner`, `lantern`, `rock`, `dune`, `mushroom`).
 Pick `position` so the new realm doesn't overlap its neighbours.
 
+Each realm also has a **bespoke animated centrepiece** in
+[`HeroStructures.tsx`](components/world-map/HeroStructures.tsx), keyed by
+`region.id`. A new realm without a matching hero simply shows its supporting
+`landmarks` — add a case to the `HEROES` map to give it a signature structure.
+
 ## Where camera positions are configured
 
 - **Full world view:** `WORLD.defaultCameraPosition` and
-  `WORLD.defaultCameraTarget` in [`data/regions.ts`](data/regions.ts). The
-  initial `<Canvas camera>` and the "reset" framing both use these.
+  `WORLD.defaultCameraTarget` in [`data/regions.ts`](data/regions.ts) — the
+  "reset" framing the camera returns to.
+- **Opening sweep:** `WORLD.introCameraPosition` (same file) is where the camera
+  starts on first load before easing to the world view; the sweep itself lives in
+  [`CameraController.tsx`](components/world-map/CameraController.tsx).
 - **Per-realm close-up:** each region's `cameraPosition` (eye) and
   `cameraTarget` (look-at) in the same file.
 - **Transition feel & limits:** [`CameraController.tsx`](components/world-map/CameraController.tsx)
