@@ -7,6 +7,7 @@ import * as THREE from "three";
 import type { RegionConfig } from "@/types/world-map";
 import { RegionHero } from "./HeroStructures";
 import { Landmark, RegionScatter } from "./Landmarks";
+import { RegionResidents } from "./Residents";
 import { useWorldMapStore } from "./store";
 import {
   createRegionFootprint,
@@ -164,6 +165,9 @@ export function Region({ region }: { region: RegionConfig }) {
 
         {/* Instanced scatter details. */}
         <RegionScatter region={region} />
+
+        {/* Realm inhabitants in their signature uniforms. */}
+        <RegionResidents region={region} />
       </group>
 
       {/* Hover label, only on the world view. */}
