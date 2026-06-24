@@ -108,5 +108,7 @@ export interface WorldConfig {
   defaultCameraPosition: Vec3;
   /** Camera look-at target for the full world view. */
   defaultCameraTarget: Vec3;
+  /** Camera eye position the opening sweep starts from before easing to default. */
+  introCameraPosition: Vec3;
   regions: RegionConfig[];
 }

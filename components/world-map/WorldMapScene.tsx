@@ -16,7 +16,7 @@ export default function WorldMapScene() {
       shadows
       dpr={[1, 1.75]}
       gl={{ antialias: true, powerPreference: "high-performance" }}
-      camera={{ position: WORLD.defaultCameraPosition, fov: 38, near: 0.1, far: 600 }}
+      camera={{ position: WORLD.introCameraPosition, fov: 38, near: 0.1, far: 600 }}
     >
       <color attach="background" args={["#05060f"]} />
       <fog attach="fog" args={["#0d1026", 48, 130]} />

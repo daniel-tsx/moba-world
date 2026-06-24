@@ -29,9 +29,25 @@ export function CameraController() {
     };
   }, [selectedRegionId]);
 
+  // Plays once on first load: a slow sweep from the intro vantage to the world view.
+  const introRef = useRef(true);
+
   useFrame((_, dt) => {
     const controls = controlsRef.current;
     if (!controls) return;
+
+    if (introRef.current) {
+      controls.enabled = false;
+      dampVector3(camera.position, goalPos, 1.7, dt);
+      controls.update();
+      if (camera.position.distanceTo(goalPos) < 0.4) {
+        camera.position.copy(goalPos);
+        controls.update();
+        controls.enabled = true;
+        introRef.current = false;
+      }
+      return;
+    }
 
     if (transitioning) {
       // Drive the camera ourselves for a smooth, controllable fly-to.

@@ -277,6 +277,7 @@ export const WORLD: WorldConfig = {
   tagline: "Seven realms. One fractured continent. Choose where to begin.",
   defaultCameraPosition: [2, 33, 38],
   defaultCameraTarget: [-1, 0, 1],
+  introCameraPosition: [-26, 52, 30],
   regions,
 };
 
